@@ -13,8 +13,8 @@ Built phase by phase from the *AI Customer Support & Dynamics 365 Copilot Worksp
 | Phase | What | Status |
 |---|---|---|
 | 1 | Discovery and scope: one queue, 2 categories, lifecycle, SLA rules, 60 synthetic cases, baseline | ✅ done |
-| 2 | Identity + Dynamics 365 connection (simulated Dataverse API) | next |
-| 3 | Case sync + agent workspace | |
+| 2 | Identity + Dynamics 365 connection (simulated Entra ID + Dataverse Web API) | ✅ done |
+| 3 | Case sync + agent workspace | next |
 | 4 | NLP classification (category, intent, urgency) with confidence + agent corrections | |
 | 5 | Sentiment, summaries, knowledge retrieval | |
 | 6 | Copilot draft replies, approved by an agent before sending | |
@@ -34,29 +34,46 @@ Built phase by phase from the *AI Customer Support & Dynamics 365 Copilot Worksp
 - **Baseline before any AI** ([docs/BASELINE.md](docs/BASELINE.md)): first response within SLA 36 of 53 (67.9%),
   resolved within SLA 24 of 34 (70.6%), median first response 3.2 h, 25 open cases (2 at risk, 6 breached).
 
+## Phase 2 in short
+
+Dynamics 365 is **simulated** (a real trial needs a card). Details: [docs/INTEGRATION.md](docs/INTEGRATION.md).
+
+- `supportdesk/sim.py`: simulated Entra ID token endpoint (client credentials, signed tokens with expiry and audience)
+  and Dataverse Web API (`incidents`, `contacts`, `WhoAmI`, `$select`, `$filter`, paging with `@odata.nextLink`,
+  a secured column, Dataverse-style 400/401/403/404 errors, 429 service protection, injectable 503s).
+- `supportdesk/dataverse.py`: read-only client: token cache and refresh, paging, incremental reads by `modifiedon`,
+  retries with `Retry-After` / backoff, append-only audit log without customer data, secret only from the environment.
+- `supportdesk/mapping.py`: case <-> `incident` field mapping; unknown values are refused, not guessed.
+- Real run over HTTP ([docs/CONNECTION_CHECK.md](docs/CONNECTION_CHECK.md)): 60/60 records, 0 mapping mismatches,
+  incremental read correct, phone column hidden, write refused 403. **ALL CHECKS PASSED.**
+
 ## Run
 
 ```powershell
 python tools/make_cases.py   # rebuild data/cases.json (same every time)
 python tools/baseline.py     # rebuild docs/BASELINE.md
-pip install pytest
+pip install -r requirements.txt pytest
+python -m supportdesk.sim                                   # simulator on http://127.0.0.1:8830
+python tools/check_dataverse.py --url http://127.0.0.1:8830 # phase 2 connection check
 python -m pytest -v
 ```
 
 ## Tests
 
-25 tests: lifecycle rules, SLA clocks on hand-made timelines (pause, due time, at risk, breached, reopen window),
+44 tests. Phase 1: lifecycle rules, SLA clocks on hand-made timelines (pause, due time, at risk, breached, reopen window),
 the data set (taxonomy, urgency rule, lifecycle, fictional people only, generator gives the same file) and the baseline
-(totals add up, report is current). CI runs them on Python 3.11-3.13 and checks that `data/cases.json` matches the generator.
+(totals add up, report is current). Phase 2: token errors, forged/expired tokens, token reuse and refresh, paging,
+incremental reads, least privilege (403, secured column), retries and service protection, secrets never logged,
+audit without customer data, mapping on all 60 cases. CI runs them on Python 3.11-3.13 and checks that `data/cases.json` matches the generator.
 
 ## Layout
 
 ```
-config/          taxonomy.json, sla.json
-supportdesk/     rules.py: lifecycle + SLA clocks
-tools/           make_cases.py (synthetic cases), baseline.py
+config/          taxonomy.json, sla.json, dataverse_mapping.json
+supportdesk/     rules.py (lifecycle + SLA), mapping.py, dataverse.py (client), sim.py (simulated Entra + Dataverse)
+tools/           make_cases.py (synthetic cases), baseline.py, check_dataverse.py
 data/            cases.json (fictional)
-docs/            SCOPE.md, BASELINE.md, test-report.txt
+docs/            SCOPE.md, BASELINE.md, INTEGRATION.md, CONNECTION_CHECK.md, test-report.txt
 tests/
 ```
 

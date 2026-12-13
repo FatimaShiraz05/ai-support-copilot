@@ -1,1 +1,4 @@
-# Phase 1 needs only the standard library. Test tools: pytest, ruff.
+fastapi==0.168.0
+uvicorn==0.56.0
+httpx==0.29.0
+python-multipart==0.0.34

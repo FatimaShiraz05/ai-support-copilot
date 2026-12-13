@@ -1,32 +1,58 @@
 All checks passed!
 ============================= test session starts =============================
 testpaths: tests
-collecting ... collected 25 items
+plugins: anyio-4.16.0
+collecting ... collected 44 items
 
-tests/test_cases.py::test_file_is_exactly_what_the_generator_makes PASSED [  4%]
-tests/test_cases.py::test_size_and_scope PASSED                          [  8%]
-tests/test_cases.py::test_labels_follow_the_taxonomy PASSED              [ 12%]
-tests/test_cases.py::test_urgency_matches_the_written_rule PASSED        [ 16%]
-tests/test_cases.py::test_every_case_follows_the_lifecycle PASSED        [ 20%]
-tests/test_cases.py::test_every_status_and_edge_case_is_present PASSED   [ 24%]
-tests/test_cases.py::test_people_are_fictional PASSED                    [ 28%]
-tests/test_cases.py::test_baseline_adds_up PASSED                        [ 32%]
-tests/test_cases.py::test_baseline_file_is_current PASSED                [ 36%]
-tests/test_rules.py::test_valid_lifecycle_passes PASSED                  [ 40%]
-tests/test_rules.py::test_bad_lifecycle_is_refused[history0-must start as 'new'] PASSED [ 44%]
-tests/test_rules.py::test_bad_lifecycle_is_refused[history1-'new' cannot change to 'resolved'] PASSED [ 48%]
-tests/test_rules.py::test_bad_lifecycle_is_refused[history2-'cancelled' cannot change] PASSED [ 52%]
-tests/test_rules.py::test_bad_lifecycle_is_refused[history3-earlier than the step before] PASSED [ 56%]
-tests/test_rules.py::test_bad_lifecycle_is_refused[history4-unknown status 'done'] PASSED [ 60%]
-tests/test_rules.py::test_bad_lifecycle_is_refused[history5-empty status history] PASSED [ 64%]
-tests/test_rules.py::test_reopen_only_inside_window PASSED               [ 68%]
-tests/test_rules.py::test_clock_pauses_while_waiting_on_customer PASSED  [ 72%]
-tests/test_rules.py::test_due_time_moves_with_the_pause PASSED           [ 76%]
-tests/test_rules.py::test_priority_mapping PASSED                        [ 80%]
-tests/test_rules.py::test_first_response_met_and_breached PASSED         [ 84%]
-tests/test_rules.py::test_first_response_running_states PASSED           [ 88%]
-tests/test_rules.py::test_resolution_states PASSED                       [ 92%]
-tests/test_rules.py::test_resolved_paused_and_cancelled PASSED           [ 96%]
+tests/test_cases.py::test_file_is_exactly_what_the_generator_makes PASSED [  2%]
+tests/test_cases.py::test_size_and_scope PASSED                          [  4%]
+tests/test_cases.py::test_labels_follow_the_taxonomy PASSED              [  6%]
+tests/test_cases.py::test_urgency_matches_the_written_rule PASSED        [  9%]
+tests/test_cases.py::test_every_case_follows_the_lifecycle PASSED        [ 11%]
+tests/test_cases.py::test_every_status_and_edge_case_is_present PASSED   [ 13%]
+tests/test_cases.py::test_people_are_fictional PASSED                    [ 15%]
+tests/test_cases.py::test_baseline_adds_up PASSED                        [ 18%]
+tests/test_cases.py::test_baseline_file_is_current PASSED                [ 20%]
+tests/test_dataverse.py::test_mapping_round_trip_all_cases PASSED        [ 22%]
+tests/test_dataverse.py::test_unknown_option_values_are_refused PASSED   [ 25%]
+tests/test_dataverse.py::test_token_errors PASSED                        [ 27%]
+tests/test_dataverse.py::test_api_refuses_missing_or_forged_tokens PASSED [ 29%]
+tests/test_dataverse.py::test_expired_token_is_refreshed_once PASSED     [ 31%]
+tests/test_dataverse.py::test_token_is_reused_until_near_expiry PASSED   [ 34%]
+tests/test_dataverse.py::test_paging_reads_every_case_once_in_order PASSED [ 36%]
+tests/test_dataverse.py::test_incremental_read PASSED                    [ 38%]
+tests/test_dataverse.py::test_bad_queries_are_reported PASSED            [ 40%]
+tests/test_dataverse.py::test_secured_column_needs_its_own_privilege PASSED [ 43%]
+tests/test_dataverse.py::test_missing_role_and_writes_are_forbidden PASSED [ 45%]
+tests/test_dataverse.py::test_retries_honour_retry_after PASSED          [ 47%]
+tests/test_dataverse.py::test_backoff_without_retry_after PASSED         [ 50%]
+tests/test_dataverse.py::test_gives_up_after_max_retries PASSED          [ 52%]
+tests/test_dataverse.py::test_service_protection_limit PASSED            [ 54%]
+tests/test_dataverse.py::test_secret_never_leaks PASSED                  [ 56%]
+tests/test_dataverse.py::test_audit_has_no_customer_data PASSED          [ 59%]
+tests/test_dataverse.py::test_settings_from_env_lists_missing_names PASSED [ 61%]
+tests/test_dataverse.py::test_full_connection_check_passes PASSED        [ 63%]
+tests/test_rules.py::test_valid_lifecycle_passes PASSED                  [ 65%]
+tests/test_rules.py::test_bad_lifecycle_is_refused[history0-must start as 'new'] PASSED [ 68%]
+tests/test_rules.py::test_bad_lifecycle_is_refused[history1-'new' cannot change to 'resolved'] PASSED [ 70%]
+tests/test_rules.py::test_bad_lifecycle_is_refused[history2-'cancelled' cannot change] PASSED [ 72%]
+tests/test_rules.py::test_bad_lifecycle_is_refused[history3-earlier than the step before] PASSED [ 75%]
+tests/test_rules.py::test_bad_lifecycle_is_refused[history4-unknown status 'done'] PASSED [ 77%]
+tests/test_rules.py::test_bad_lifecycle_is_refused[history5-empty status history] PASSED [ 79%]
+tests/test_rules.py::test_reopen_only_inside_window PASSED               [ 81%]
+tests/test_rules.py::test_clock_pauses_while_waiting_on_customer PASSED  [ 84%]
+tests/test_rules.py::test_due_time_moves_with_the_pause PASSED           [ 86%]
+tests/test_rules.py::test_priority_mapping PASSED                        [ 88%]
+tests/test_rules.py::test_first_response_met_and_breached PASSED         [ 90%]
+tests/test_rules.py::test_first_response_running_states PASSED           [ 93%]
+tests/test_rules.py::test_resolution_states PASSED                       [ 95%]
+tests/test_rules.py::test_resolved_paused_and_cancelled PASSED           [ 97%]
 tests/test_rules.py::test_future_events_are_ignored PASSED               [100%]
 
-============================= 25 passed in 0.18s ==============================
+============================== warnings summary ===============================
+..\..\..\.venvs\support-copilot\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\Fatima\.venvs\support-copilot\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 44 passed, 1 warning in 3.23s ========================

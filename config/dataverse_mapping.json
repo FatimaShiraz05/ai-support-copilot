@@ -1,0 +1,38 @@
+{
+  "version": "1.0",
+  "note": "How workspace case fields map to the Dataverse incident table. Custom columns use the fictional publisher prefix ksa_. Custom option values start at 778210000.",
+  "entity_set": "incidents",
+  "fields": {
+    "case_id": "ticketnumber",
+    "title": "title",
+    "description": "description",
+    "created_on": "createdon",
+    "modified_on": "modifiedon",
+    "status": "statecode + statuscode",
+    "priority": "prioritycode",
+    "urgency": "ksa_urgency",
+    "category": "ksa_category",
+    "channel": "caseorigincode",
+    "queue": "ksa_queue",
+    "owner": "_ownerid_value@OData.Community.Display.V1.FormattedValue",
+    "customer_id": "_customerid_value",
+    "order_id": "ksa_orderid",
+    "order_value_myr": "ksa_ordervalue"
+  },
+  "status": {
+    "new":                 {"statecode": 0, "statuscode": 778210000, "label": "New (custom)"},
+    "in_progress":         {"statecode": 0, "statuscode": 1, "label": "In Progress"},
+    "waiting_on_customer": {"statecode": 0, "statuscode": 3, "label": "Waiting for Details"},
+    "resolved":            {"statecode": 1, "statuscode": 5, "label": "Problem Solved"},
+    "closed":              {"statecode": 1, "statuscode": 778210001, "label": "Closed (custom)"},
+    "cancelled":           {"statecode": 2, "statuscode": 6, "label": "Cancelled"}
+  },
+  "prioritycode": {"P1": 1, "P2": 1, "P3": 2, "P4": 3},
+  "prioritycode_labels": {"1": "High", "2": "Normal", "3": "Low"},
+  "caseorigincode": {"email": 2, "web_form": 3, "chat": 778210002},
+  "ksa_urgency": {"urgent": 778210000, "high": 778210001, "normal": 778210002, "low": 778210003},
+  "ksa_category": {"delivery_issue": 778210000, "refund_return": 778210001},
+  "read_columns": ["ticketnumber", "title", "description", "createdon", "modifiedon", "statecode", "statuscode",
+                   "prioritycode", "ksa_urgency", "ksa_category", "caseorigincode", "ksa_queue", "_ownerid_value",
+                   "_customerid_value", "ksa_orderid", "ksa_ordervalue"]
+}
