@@ -1,0 +1,34 @@
+{
+  "version": "1.0",
+  "team": "Customer Care - Orders",
+  "queue": "orders-support",
+  "company": "Kedai Serba Ada (fictional online store, Malaysia)",
+  "categories": {
+    "delivery_issue": {
+      "label": "Delivery issue",
+      "intents": {
+        "track_order": "Customer asks where the parcel is; no deadline missed yet",
+        "delayed_delivery": "Promised delivery date has passed",
+        "not_received": "Courier shows delivered but customer has no parcel",
+        "change_address": "Customer wants to change the delivery address before dispatch"
+      }
+    },
+    "refund_return": {
+      "label": "Refund / Return",
+      "intents": {
+        "return_request": "Customer wants to return an item (changed mind, size, etc.)",
+        "damaged_or_wrong_item": "Item arrived damaged, faulty or not what was ordered",
+        "refund_status": "Customer asks when an agreed refund will arrive",
+        "cancel_order": "Customer wants to cancel an order and get the money back"
+      }
+    }
+  },
+  "urgency": {
+    "low": "General question, no money or deadline at risk",
+    "normal": "Normal request with a clear next step",
+    "high": "Money at risk, or a promise already missed, or customer contacted 2+ times",
+    "urgent": "Large amount at risk (RM 500 or more) with a missed promise, or a safety problem with the item"
+  },
+  "sentiment": ["negative", "neutral", "positive"],
+  "channels": ["email", "chat", "web_form"]
+}

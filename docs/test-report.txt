@@ -1,0 +1,32 @@
+All checks passed!
+============================= test session starts =============================
+testpaths: tests
+collecting ... collected 25 items
+
+tests/test_cases.py::test_file_is_exactly_what_the_generator_makes PASSED [  4%]
+tests/test_cases.py::test_size_and_scope PASSED                          [  8%]
+tests/test_cases.py::test_labels_follow_the_taxonomy PASSED              [ 12%]
+tests/test_cases.py::test_urgency_matches_the_written_rule PASSED        [ 16%]
+tests/test_cases.py::test_every_case_follows_the_lifecycle PASSED        [ 20%]
+tests/test_cases.py::test_every_status_and_edge_case_is_present PASSED   [ 24%]
+tests/test_cases.py::test_people_are_fictional PASSED                    [ 28%]
+tests/test_cases.py::test_baseline_adds_up PASSED                        [ 32%]
+tests/test_cases.py::test_baseline_file_is_current PASSED                [ 36%]
+tests/test_rules.py::test_valid_lifecycle_passes PASSED                  [ 40%]
+tests/test_rules.py::test_bad_lifecycle_is_refused[history0-must start as 'new'] PASSED [ 44%]
+tests/test_rules.py::test_bad_lifecycle_is_refused[history1-'new' cannot change to 'resolved'] PASSED [ 48%]
+tests/test_rules.py::test_bad_lifecycle_is_refused[history2-'cancelled' cannot change] PASSED [ 52%]
+tests/test_rules.py::test_bad_lifecycle_is_refused[history3-earlier than the step before] PASSED [ 56%]
+tests/test_rules.py::test_bad_lifecycle_is_refused[history4-unknown status 'done'] PASSED [ 60%]
+tests/test_rules.py::test_bad_lifecycle_is_refused[history5-empty status history] PASSED [ 64%]
+tests/test_rules.py::test_reopen_only_inside_window PASSED               [ 68%]
+tests/test_rules.py::test_clock_pauses_while_waiting_on_customer PASSED  [ 72%]
+tests/test_rules.py::test_due_time_moves_with_the_pause PASSED           [ 76%]
+tests/test_rules.py::test_priority_mapping PASSED                        [ 80%]
+tests/test_rules.py::test_first_response_met_and_breached PASSED         [ 84%]
+tests/test_rules.py::test_first_response_running_states PASSED           [ 88%]
+tests/test_rules.py::test_resolution_states PASSED                       [ 92%]
+tests/test_rules.py::test_resolved_paused_and_cancelled PASSED           [ 96%]
+tests/test_rules.py::test_future_events_are_ignored PASSED               [100%]
+
+============================= 25 passed in 0.18s ==============================

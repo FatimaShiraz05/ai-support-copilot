@@ -1,0 +1,14 @@
+{
+  "version": "1.0",
+  "timezone": "Asia/Kuala_Lumpur",
+  "clock": "calendar hours (the team covers chat 24/7); the clock pauses while the case waits on the customer",
+  "priority_from_urgency": {"urgent": "P1", "high": "P2", "normal": "P3", "low": "P4"},
+  "targets_hours": {
+    "P1": {"first_response": 1, "resolution": 8},
+    "P2": {"first_response": 4, "resolution": 24},
+    "P3": {"first_response": 8, "resolution": 48},
+    "P4": {"first_response": 24, "resolution": 72}
+  },
+  "at_risk_ratio": 0.75,
+  "reopen_window_days": 7
+}
