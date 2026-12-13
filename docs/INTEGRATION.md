@@ -49,7 +49,7 @@ Checked on all 60 cases, 13 fields each: 0 mismatches ([CONNECTION_CHECK.md](CON
 
 ## 4. Reading
 
-- `$select` only the 16 columns the workspace needs (not `*`).
+- `$select` only the 17 columns the workspace needs (not `*`).
 - `$filter=ksa_queue eq 'orders-support'` (one queue) and, for incremental reads, `modifiedon gt <watermark>`.
 - `$orderby=modifiedon asc`, page size via `Prefer: odata.maxpagesize`, follow `@odata.nextLink` until it is missing.
 - Phase 3 stores the last `modifiedon` seen as the watermark and makes processing idempotent (same record twice = no change).

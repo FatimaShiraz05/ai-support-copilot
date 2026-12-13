@@ -124,11 +124,12 @@ class DataverseClient:
         return self._get(f"{self.base}/WhoAmI")
 
     def iter_incidents(self, columns: list[str], modified_after: str | None = None, page_size: int = 50,
-                       queue: str = "orders-support") -> Iterator[dict]:
-        """All incidents of one queue, oldest change first, following @odata.nextLink."""
+                       queue: str = "orders-support", inclusive: bool = False) -> Iterator[dict]:
+        """All incidents of one queue, oldest change first, following @odata.nextLink.
+        inclusive=True uses `ge` on the watermark (the sync dedupes, so nothing on the same second is missed)."""
         flt = f"ksa_queue eq '{queue}'"
         if modified_after:
-            flt += f" and modifiedon gt {modified_after}"
+            flt += f" and modifiedon {'ge' if inclusive else 'gt'} {modified_after}"
         url: str | None = f"{self.base}/incidents"
         params: dict | None = {"$select": ",".join(columns), "$filter": flt, "$orderby": "modifiedon asc"}
         while url:
@@ -139,3 +140,9 @@ class DataverseClient:
 
     def get_contact(self, contact_id: str, columns: list[str]) -> dict:
         return self._get(f"{self.base}/contacts({contact_id})", params={"$select": ",".join(columns)})
+
+    def case_children(self, entity_set: str, incident_id: str, columns: list[str]) -> list[dict]:
+        """Rows of a child table (ksa_casemessages / ksa_statuschanges) for one case, oldest first."""
+        page = self._get(f"{self.base}/{entity_set}",
+                         params={"$select": ",".join(columns), "$filter": f"_ksa_case_value eq {incident_id}"})
+        return page["value"]

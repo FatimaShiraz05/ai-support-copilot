@@ -32,7 +32,7 @@
   "caseorigincode": {"email": 2, "web_form": 3, "chat": 778210002},
   "ksa_urgency": {"urgent": 778210000, "high": 778210001, "normal": 778210002, "low": 778210003},
   "ksa_category": {"delivery_issue": 778210000, "refund_return": 778210001},
-  "read_columns": ["ticketnumber", "title", "description", "createdon", "modifiedon", "statecode", "statuscode",
+  "read_columns": ["incidentid", "ticketnumber", "title", "description", "createdon", "modifiedon", "statecode", "statuscode",
                    "prioritycode", "ksa_urgency", "ksa_category", "caseorigincode", "ksa_queue", "_ownerid_value",
                    "_customerid_value", "ksa_orderid", "ksa_ordervalue"]
 }

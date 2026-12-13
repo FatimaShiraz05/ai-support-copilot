@@ -19,12 +19,13 @@ import re
 import secrets
 import time
 from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from fastapi import FastAPI, Form, Request
 from fastapi.responses import JSONResponse
 
-from .mapping import FORMATTED, guid, mapping, to_dataverse
+from .mapping import FORMATTED, _utc, guid, mapping, to_dataverse
 
 ROOT = Path(__file__).resolve().parent.parent
 TENANT = "ksa-dev-tenant"
@@ -37,7 +38,10 @@ INCIDENT_COLUMNS = set(mapping()["read_columns"]) | {"incidentid", f"_ownerid_va
 CONTACT_COLUMNS = {"contactid", "fullname", "emailaddress1", "telephone1"}
 SECURED = {"contacts": {"telephone1": "contact.read_secured"}}
 FILTER_CLAUSE = re.compile(r"^(modifiedon|createdon) (gt|ge|lt|le) (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)$"
-                           r"|^(statecode|prioritycode) eq (\d+)$|^ksa_queue eq '([\w-]+)'$")
+                           r"|^(statecode|prioritycode) eq (\d+)$|^ksa_queue eq '([\w-]+)'$"
+                           r"|^_ksa_case_value eq ([0-9a-f-]{36})$")
+MESSAGE_COLUMNS = {"ksa_casemessageid", "_ksa_case_value", "ksa_author", "ksa_text", "createdon"}
+STATUS_COLUMNS = {"ksa_statuschangeid", "_ksa_case_value", "ksa_status", "createdon"}
 
 
 def _b64(data: bytes) -> str:
@@ -73,11 +77,24 @@ def create_app(
         cid = guid("contact", c["customer"]["customer_id"])
         contacts[cid] = {"contactid": cid, "fullname": c["customer"]["name"], "emailaddress1": c["customer"]["email"],
                          "telephone1": "+60 11-0000 " + c["customer"]["customer_id"][-4:]}
+    # custom tables: conversation messages and status changes (the case timeline)
+    messages, status_changes = [], []
+    for c in cases:
+        case_ref = guid("incident", c["case_id"])
+        for n, m in enumerate(c["messages"]):
+            messages.append({"ksa_casemessageid": guid("msg", f"{c['case_id']}:{n}"), "_ksa_case_value": case_ref,
+                             "ksa_author": m["author"], "ksa_text": m["text"], "createdon": _utc(m["at"])})
+        for n, h in enumerate(c["status_history"]):
+            status_changes.append({"ksa_statuschangeid": guid("status", f"{c['case_id']}:{n}"), "_ksa_case_value": case_ref,
+                                   "ksa_status": h["status"], "createdon": _utc(h["at"])})
     calls: dict[str, list[float]] = {}
     pending_faults = list(faults or [])
 
     app = FastAPI(title="Simulated Entra ID + Dataverse (fictional, dev only)")
     app.state.incidents = incidents
+    app.state.messages = messages
+    app.state.status_changes = status_changes
+    app.state.clock = clock
     app.state.request_log = []  # (method, path, status) for tests
 
     # ---------- Entra ID ----------
@@ -172,8 +189,10 @@ def create_app(
                 ok &= {"gt": a > value, "ge": a >= value, "lt": a < value, "le": a <= value}[op]
             elif m.group(4):
                 ok &= row[m.group(4)] == int(m.group(5))
+            elif m.group(6):
+                ok &= row.get("ksa_queue") == m.group(6)
             else:
-                ok &= row["ksa_queue"] == m.group(6)
+                ok &= row.get("_ksa_case_value") == m.group(7)
         return ok
 
     @app.get(f"{API}/WhoAmI")
@@ -216,6 +235,41 @@ def create_app(
             out["@odata.nextLink"] = str(request.url.replace_query_params(**params))
         return out
 
+    def list_children(request: Request, rows: list[dict], columns: set[str], entity: str):
+        claims = gate(request, "incident.read")
+        if isinstance(claims, JSONResponse):
+            return claims
+        flt = request.query_params.get("$filter")
+        if not flt or "_ksa_case_value eq" not in flt:
+            return dv_error(400, "0x80060888", "Simulator needs $filter=_ksa_case_value eq <incident id>")
+        value = []
+        for r in sorted(rows, key=lambda r: r["createdon"]):
+            ok = matches(r, flt)
+            if isinstance(ok, JSONResponse):
+                return ok
+            if ok:
+                sel = select(r, request.query_params.get("$select"), columns, entity, claims["roles"])
+                if isinstance(sel, JSONResponse):
+                    return sel
+                value.append(sel)
+        return {"@odata.context": f"{ORG_URL}{API}/$metadata#{entity}s", "value": value}
+
+    @app.get(f"{API}/ksa_casemessages")
+    def list_messages(request: Request):
+        return list_children(request, messages, MESSAGE_COLUMNS, "ksa_casemessage")
+
+    @app.get(f"{API}/ksa_statuschanges")
+    def list_status_changes(request: Request):
+        return list_children(request, status_changes, STATUS_COLUMNS, "ksa_statuschange")
+
+    # dev-only helper (not part of the Dataverse API): change a case so incremental sync has something to pick up
+    @app.post("/sim/admin/touch/{ticket}")
+    def touch_endpoint(ticket: str, text: str | None = None, status: str | None = None, title: str | None = None):
+        try:
+            return touch(app, ticket, text=text, status=status, title=title)
+        except KeyError as e:
+            return JSONResponse({"error": str(e)}, status_code=404)
+
     @app.get(API + "/incidents({incident_id})")
     def get_incident(incident_id: str, request: Request):
         claims = gate(request, "incident.read")
@@ -250,6 +304,33 @@ def main() -> None:
     import uvicorn
 
     uvicorn.run(create_app(), host="127.0.0.1", port=int(os.environ.get("SIM_PORT", "8830")))
+
+
+
+def touch(app: FastAPI, ticket: str, *, text: str | None = None, status: str | None = None,
+          title: str | None = None) -> dict:
+    """Simulate a change made in Dynamics: new customer message, status change and/or title edit."""
+    row = next((r for r in app.state.incidents if r["ticketnumber"] == ticket), None)
+    if row is None:
+        raise KeyError(f"no incident {ticket}")
+    # Dataverse modifiedon only moves forward: never earlier than the newest change already stored
+    latest = max(datetime.fromisoformat(r["modifiedon"]) for r in app.state.incidents)
+    clock_now = datetime.fromtimestamp(app.state.clock(), UTC).replace(microsecond=0)
+    now = max(clock_now, latest + timedelta(seconds=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if text:
+        app.state.messages.append({"ksa_casemessageid": guid("msg", f"{ticket}:{now}:{len(app.state.messages)}"),
+                                   "_ksa_case_value": row["incidentid"], "ksa_author": "customer",
+                                   "ksa_text": text, "createdon": now})
+    if status:
+        st = mapping()["status"][status]
+        row["statecode"], row["statuscode"] = st["statecode"], st["statuscode"]
+        app.state.status_changes.append({"ksa_statuschangeid": guid("status", f"{ticket}:{now}"),
+                                         "_ksa_case_value": row["incidentid"], "ksa_status": status, "createdon": now})
+    if title:
+        row["title"] = title
+    row["modifiedon"] = now
+    app.state.incidents.sort(key=lambda r: (r["modifiedon"], r["ticketnumber"]))
+    return {"ticketnumber": ticket, "modifiedon": now}
 
 
 if __name__ == "__main__":

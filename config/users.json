@@ -1,0 +1,17 @@
+{
+  "note": "Fictional workspace users for the dev sign-in. In production these come from Microsoft Entra ID (app roles).",
+  "users": [
+    {"id": "lina",   "name": "Agent Lina (fictional)",  "role": "agent"},
+    {"id": "faiz",   "name": "Agent Faiz (fictional)",  "role": "agent"},
+    {"id": "grace",  "name": "Agent Grace (fictional)", "role": "agent"},
+    {"id": "hana",   "name": "Hana, Team Lead (fictional)", "role": "team_lead"},
+    {"id": "victor", "name": "Victor, Support Manager (fictional)", "role": "manager"},
+    {"id": "sam",    "name": "Sam, Administrator (fictional)", "role": "admin"}
+  ],
+  "pages": {
+    "agent":     ["cases"],
+    "team_lead": ["cases", "sync"],
+    "manager":   ["cases"],
+    "admin":     ["sync", "audit"]
+  }
+}
